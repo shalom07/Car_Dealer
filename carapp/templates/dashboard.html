@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shalom Rides — User Dashboard</title>
+    {% load static %}
+    <!----Favicon-->
+    <link  href="{% static 'assets/img/favicon.png'%}"rel="icon">
+  <style>
+    :root {
+      --bg: #031119;
+      --white:#1b262c;;
+      --text: #e3a127;
+      --muted: #6b7280;
+      --primary: #0b5cff;
+      --primary-dark: #0847c7;
+      --accent: #00b7a8;
+      --danger: #ef4444;
+      --border: #e5e7eb;
+      --sidebar: #0f172a;
+      --sidebar-muted: #93c5fd;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar);
+      color:#e3a127;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .brand .logo {
+      width: 55px; height: 55px;
+      border-radius: 5px;
+      background: url("{% static 'assets/img/about/logo.png' %}") center/cover no-repeat;
+      display: grid; place-items: center;
+      color: #fff; font-weight: 800;
+    }
+    .profile {
+      margin-top: 8px;
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.06);
+    }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #1d4ed8; color: #fff; display: grid; place-items: center; font-weight: 700;
+    }
+    .profile .meta { font-size: 14px; color: var(--sidebar-muted); }
+    .nav {
+      display: grid; gap: 6px; margin-top: 8px;
+    }
+    .nav a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 10px; border-radius: 10px; color: #dbeafe; text-decoration: none;
+    }
+    .nav a.active, .nav a:hover { background: rgba(255,255,255,0.08); }
+    .nav .icon {
+      width: 24px; height: 24px; display: grid; place-items: center; color: #93c5fd;
+    }
+    .signout {
+      margin-top: auto;
+      padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Main */
+    .main {
+      padding: 24px;
+    }
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px; align-items: center;
+      margin-bottom: 20px;
+    }
+    .search-bar {
+      display: grid; grid-template-columns: 1fr 200px 180px 140px auto;
+      gap: 10px;
+    }
+    .search-bar input, .search-bar select {
+      padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--white); color: var(--text);
+      outline: none;
+    }
+    .search-bar button {
+      padding: 10px 14px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-weight: 600; cursor: pointer;
+    }
+    .search-bar button:hover { background: var(--primary-dark); }
+
+    .quick-actions {
+      display: flex; gap: 10px;
+    }
+    .qa-btn {
+      background: var(--white); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    }
+    .qa-btn.primary { background: var(--primary); color: #fff; border-color: transparent; }
+    .qa-btn.primary:hover { background: var(--primary-dark); }
+
+    /* Stats cards */
+    .cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px;
+    }
+    .card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .card .label { color: var(--muted); font-size: 12px; }
+    .card .value { font-size: 20px; font-weight: 700; margin-top: 6px; }
+
+    /* Vehicles */
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 12px 0 8px 0;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .vehicle {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .vehicle .media {
+      background: #f3f4f6; height: 160px; display: grid; place-items: center;
+      color: var(--muted); font-size: 13px; letter-spacing: 0.3px;
+    }
+    .vehicle .body { padding: 14px; display: grid; gap: 8px; }
+    .vehicle .title { font-weight: 700; font-size: 16px; }
+    .vehicle .specs {
+      display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 13px;
+    }
+    .vehicle .price { font-weight: 700; }
+    .vehicle .actions {
+      display: flex; gap: 10px; margin-top: 6px;
+    }
+    .btn {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--white); cursor: pointer; font-weight: 600;
+    }
+    .btn.buy { background: var(--primary); color: #fff; border-color: transparent; }
+    .btn.rent { background: var(--accent); color: #fff; border-color: transparent; }
+    .btn.outline { background: var(--white); color: var(--text); }
+    .badge {
+      display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+
+    /* Services */
+    .services {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px;
+    }
+    .service-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; display: grid; gap: 8px;
+    }
+    .service-card h4 { margin: 0; font-size: 16px; }
+    .service-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .service-card .cta { margin-top: 6px; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .search-bar { grid-template-columns: 1fr 160px 160px 140px auto; }
+    }
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .search-bar { grid-template-columns: 1fr; }
+      .quick-actions { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .services { grid-template-columns: 1fr; }
+    }
+      .vehicle .media img {
+  width: 100%;
+  height: 200px;%;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>Shalom-Rides Dashboard</div>
+      </div>
+      <div class="profile">
+        <div class="avatar"></div>
+        <div>
+          <div style="font-weight:700">{{ request.user.username }}</div>
+
+          <div class="meta">Welcome our esteemed customer</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#" class="active"><span class="icon">🏠</span> Dashboard</a>
+        <a href="{%url 'purchase'%}"><span class="icon">🛒</span> Purchase</a>
+          <a href="{% url 'test_drive_history' %}"><span class="icon">🚗</span>Test Drive History</a>
+        <a href="{%url 'rentals'%}"><span class="icon">🔑</span> Rentals</a>
+          <a href="{%url 'my_rentals'%}"><span class="icon">🚗</span>Rentals History</a>
+        <a href="{%url 'service'%}"><span class="icon">🧰</span> Services</a>
+        <a href="{%url 'explore'%}"><span class="icon">❤️</span> Explore</a>
+          <a class="nav-link" href="{% url 'video_showroom' %}">🎥 Video Showroom</a>
+          <li class="nav-item">
+         <a class="nav-link" href="{% url 'my_messages' %}">
+         <i class="bi bi-bell"></i>
+          📨Messages
+          {% if unread_messages_count > 0 %}
+           <span class="badge bg-warning text-dark">{{ unread_messages_count }}</span>
+
+          {% endif %}
+        </a>
+         </li>
+              <a class="nav-link" href="{%url 'index'%}"> <span class="icon">⏻</span>Sign out</a>
+      </nav>
+
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Topbar filters -->
+      <div class="topbar">
+        <div class="search-bar">
+          <input id="q" type="text" placeholder="Search by make, model, year…" />
+          <select id="brand">
+            <option value="">All brands</option>
+            <option>Toyota</option>
+            <option>Ford</option>
+            <option>Nissan</option>
+            <option>BMW</option>
+            <option>Mercedes</option>
+              <option>Bentley</option>
+              <option>mclaren</option>
+              <option>Chevrolet</option>
+          </select>
+          <select id="type">
+            <option value="">All body types</option>
+            <option>Sedan</option>
+            <option>SUV</option>
+            <option>Coupe</option>
+            <option>Hatchback</option>
+          </select>
+          <select id="action">
+            <option value="">Buy or Rent</option>
+            <option value="buy">Buy</option>
+            <option value="rent">Rent</option>
+          </select>
+          <button id="applyFilters">Apply filters</button>
+        </div>
+        <div class="quick-actions">
+          <button class="qa-btn">Compare (0)</button>
+          <button class="qa-btn">Saved (3)</button>
+          <button class="qa-btn primary text-color: white; border-color: var(--accent);">
+              <a href="{%url 'book_test_drive'%}">Book test drive</a>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vehicles -->
+      <div class="section-title">
+        <h2 style="margin:0">All vehicles</h2>
+        <span class="badge" id="countBadge">6 results</span>
+      </div>
+
+      <section class="grid" id="vehicleGrid">
+        <!-- Example Vehicle Card 1 -->
+        <article class="vehicle" data-brand="Toyota" data-type="Coupe" data-action="buy">
+  <div class="media">
+    <img src="{%static 'assets/Portfolio/Aston Martin.jpeg'%}" alt="2022 Toyota Supra">
+  </div>
+
+  <div class="body">
+    <div class="title">2022 Toyota Supra</div>
+
+    <div class="specs">
+      <span>3.0L Turbo</span>
+      <span>RWD</span>
+      <span>8-speed AT</span>
+      <span class="badge">Coupe</span>
+    </div>
+
+    <div class="price">Ksh2,000,000</div>
+
+    <div class="actions">
+      <button class="btn buy">Buy now</button>
+    </div>
+  </div>
+</article>
+
+           <!-- Example Vehicle Card 4 -->
+        <article class="vehicle" data-brand="BMW" data-type="SUV" data-action="buy">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/BMW X7 2019.jpeg'%}" alt="BMW X5">
+          </div>
+          <div class="body">
+            <div class="title">2023 BMW X5</div>
+            <div class="specs">
+              <span>3.0L I6</span>
+              <span>AWD</span>
+              <span>8-speed AT</span>
+              <span class="badge">SUV</span>
+            </div>
+            <div class="price">Ksh3,500,000</div>
+            <div class="actions">
+              <button class="btn buy">Buy now</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Example Vehicle Card 2 -->
+        <article class="vehicle" data-brand="Ford" data-type="Coupe" data-action="rent">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/Ford Mustang.jpeg'%}" alt="Ford Mustang">
+          </div>
+          <div class="body">
+            <div class="title">2021 Ford Mustang</div>
+            <div class="specs">
+              <span>5.0L V8</span>
+              <span>RWD</span>
+              <span>6-speed MT</span>
+              <span class="badge">Coupe</span>
+            </div>
+            <div class="price">Ksh29,000/day</div>
+            <div class="actions">
+              <button class="btn rent">Rent now</button>
+            </div>
+          </div>
+        </article>
+
+          <!-- Example Vehicle Card 4 -->
+        <article class="vehicle" data-brand="BMW" data-type="SUV" data-action="buy">
+          <div class="media">
+               <img src="{%static 'assets/Portfolio/BMW M5.jpeg'%}" alt="BMW M5">
+          </div>
+          <div class="body">
+            <div class="title">2023 BMW X5</div>
+            <div class="specs">
+              <span>3.0L I6</span>
+              <span>AWD</span>
+              <span>8-speed AT</span>
+              <span class="badge">SUV</span>
+            </div>
+            <div class="price">Ksh2,750,000</div>
+            <div class="actions">
+              <button class="btn buy">Buy now</button>
+            </div>
+          </div>
+        </article>
+
+          <!-- Example Vehicle Card 3 -->
+        <article class="vehicle" data-brand="Nissan" data-type="Coupe" data-action="rent">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/skyline GT-R34.jpeg'%}" alt="Nissan GTR">
+          </div>
+          <div class="body">
+            <div class="title">2023 Nissan GT‑R</div>
+            <div class="specs">
+              <span>3.8L Twin‑Turbo</span>
+              <span>AWD</span>
+              <span>6-speed DCT</span>
+              <span class="badge">Coupe</span>
+            </div>
+            <div class="price">Ksh34,900/day</div>
+            <div class="actions">
+              <button class="btn rent">Rent now</button>
+            </div>
+          </div>
+        </article>
+
+          <!-- Example Vehicle Card 2 -->
+        <article class="vehicle" data-brand="Chevrolet" data-type="Coupe" data-action="rent">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/Chevrolet Camaro - 2010.jpeg'%}" alt="Nissan GTR">
+          </div>
+          <div class="body">
+            <div class="title">2010 Chevrolet Camaro</div>
+            <div class="specs">
+              <span>5.0L V8</span>
+              <span>RWD</span>
+              <span>6-speed MT</span>
+              <span class="badge">Coupe</span>
+            </div>
+            <div class="price">Ksh14,900/day</div>
+            <div class="actions">
+              <button class="btn rent">Rent now</button>
+            </div>
+          </div>
+        </article>
+
+<!-- Example Vehicle Card 3 -->
+        <article class="vehicle" data-brand="mclaren" data-type="Coupe" data-action="rent">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/mclaren 720.jpeg'%}" alt="Nissan GTR">
+          </div>
+          <div class="body">
+            <div class="title">McLaren 720S</div>
+            <div class="specs">
+              <span>3.8L Twin‑Turbo</span>
+              <span>AWD</span>
+              <span>6-speed DCT</span>
+              <span class="badge">Coupe</span>
+            </div>
+            <div class="price">Ksh34,900/day</div>
+            <div class="actions">
+              <button class="btn rent">Rent now</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Example Vehicle Card 3 -->
+        <article class="vehicle" data-brand="mclaren" data-type="Coupe" data-action="rent">
+          <div class="media">
+               <img src="{%static 'assets/Portfolio/MC LAREN.jpeg'%}" alt="Nissan GTR">
+          </div>
+          <div class="body">
+            <div class="title">McLaren</div>
+            <div class="specs">
+              <span>3.8L Twin‑Turbo</span>
+              <span>AWD</span>
+              <span>6-speed DCT</span>
+              <span class="badge">Coupe</span>
+            </div>
+            <div class="price">Ksh34,900/day</div>
+            <div class="actions">
+              <button class="btn rent">Rent now</button>
+            </div>
+          </div>
+        </article>
+
+           <!-- Example Vehicle Card 5 -->
+        <article class="vehicle" data-brand="Mercedes" data-type="Sedan" data-action="buy">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/mercedes s class.jpeg'%}" alt="Nissan GTR">
+          </div>
+          <div class="body">
+            <div class="title">2022 Mercedes C‑Class</div>
+            <div class="specs">
+              <span>2.0L Turbo</span>
+              <span>RWD</span>
+              <span>9-speed AT</span>
+              <span class="badge">Sedan</span>
+            </div>
+            <div class="price">Ksh4,490,000</div>
+            <div class="actions">
+              <button class="btn buy">Buy now</button>
+            </div>
+          </div>
+        </article>
+
+
+
+        <!-- Example Vehicle Card 4 -->
+        <article class="vehicle" data-brand="Bentley" data-type="SUV" data-action="buy">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/Bentley Continental GT.jpeg'%}" alt="Nissan GTR">
+          </div>
+          <div class="body">
+            <div class="title">Bentley Continental GT</div>
+            <div class="specs">
+              <span>3.0L I6</span>
+              <span>AWD</span>
+              <span>8-speed AT</span>
+              <span class="badge">SUV</span>
+            </div>
+            <div class="price">Ksh6,750,000</div>
+            <div class="actions">
+              <button class="btn buy">Buy now</button>
+            </div>
+          </div>
+        </article>
+
+
+        <!-- Example Vehicle Card 5 -->
+        <article class="vehicle" data-brand="Mercedes" data-type="Sedan" data-action="buy">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/G-Wagon.jpeg'%}" alt="Nissan GTR">
+          </div>
+          <div class="body">
+            <div class="title">Mercedes-Benz S-Class (S580)</div>
+            <div class="specs">
+              <span>2.0L Turbo</span>
+              <span>RWD</span>
+              <span>9-speed AT</span>
+              <span class="badge">Sedan</span>
+            </div>
+            <div class="price">Ksh4,490,000</div>
+            <div class="actions">
+              <button class="btn buy">Buy now</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Example Vehicle Card 6 -->
+        <article class="vehicle" data-brand="Bentley" data-type="SUV" data-action="rent">
+          <div class="media">
+              <img src="{%static 'assets/Portfolio/Bentley Bentayga S.jpeg'%}" alt="Nissan GTR">
+          </div>
+          <div class="body">
+            <div class="title">Bentley Bentayga</div>
+            <div class="specs">
+              <span>2.5L</span>
+              <span>AWD</span>
+              <span>CVT</span>
+              <span class="badge">SUV</span>
+            </div>
+            <div class="price">Ksh99,000/day</div>
+            <div class="actions">
+              <button class="btn rent">Rent now</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+
+
+      <!-- Services -->
+      <h2 style="margin:22px 0 8px 0;">Services</h2>
+      <section class="services">
+        <div class="service-card">
+          <h4>Maintenance & service booking</h4>
+          <p>Schedule routine service and repairs with your local dealership.</p>
+          <div class="cta">
+            <button class="btn">Book service</button>
+          </div>
+        </div>
+        <div class="service-card">
+          <h4>Insurance & financing</h4>
+          <p>Explore loan options, insurance quotes, and monthly payment estimates.</p>
+          <div class="cta">
+            <button class="btn">Check financing</button>
+          </div>
+        </div>
+        <div class="service-card">
+          <h4>Trade-in & appraisal</h4>
+          <p>Get an instant appraisal for your current vehicle and trade-in offers.</p>
+          <div class="cta">
+            <button class="btn">Get appraisal</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Simple filtering logic
+    const q = document.getElementById('q');
+    const brand = document.getElementById('brand');
+    const type = document.getElementById('type');
+    const actionSel = document.getElementById('action');
+    const applyBtn = document.getElementById('applyFilters');
+    const grid = document.getElementById('vehicleGrid');
+    const countBadge = document.getElementById('countBadge');
+
+    function applyFilters() {
+      const query = q.value.trim().toLowerCase();
+      const b = brand.value;
+      const t = type.value;
+      const a = actionSel.value;
+
+      let visible = 0;
+      [...grid.children].forEach(card => {
+        const title = card.querySelector('.title').textContent.toLowerCase();
+        const cBrand = card.getAttribute('data-brand');
+        const cType = card.getAttribute('data-type');
+        const cAction = card.getAttribute('data-action');
+
+        const matchQuery = !query || title.includes(query);
+        const matchBrand = !b || cBrand === b;
+        const matchType = !t || cType === t;
+        const matchAction = !a || cAction === a;
+
+        const show = matchQuery && matchBrand && matchType && matchAction;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      countBadge.textContent = visible + ' results';
+    }
+
+    applyBtn.addEventListener('click', applyFilters);
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
+
+    // Example button handlers
+    document.querySelectorAll('.btn.buy').forEach(btn => {
+      btn.addEventListener('click', () => alert('Proceed to purchase flow.'));
+    });
+    document.querySelectorAll('.btn.rent').forEach(btn => {
+      btn.addEventListener('click', () => alert('Proceed to rental flow.'));
+    });
+    document.querySelectorAll('.service-card .btn').forEach(btn => {
+      btn.addEventListener('click', () => alert('Service flow coming soon.'));
+    });
+  </script>
+</body>
+</html>
